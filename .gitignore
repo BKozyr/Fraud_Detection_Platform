@@ -1,3 +1,20 @@
-.venv/
+# Python (Kompilowane pliki)
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+
+# Środowiska wirtualne
+.venv/
+venv/
+env/
+
+# Zmienne środowiskowe i sekrety (dla bezpieczeństwa)
+.env
+*.env
+
+# IDE (Ustawienia edytorów kodu)
+.idea/
+.vscode/
+
+# Inne systemowe
+.DS_Store
