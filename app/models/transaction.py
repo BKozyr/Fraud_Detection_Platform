@@ -7,10 +7,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.database import Base
 
-if TYPE_CHECKING:
-    from app.models.bank import Bank
-    from app.models.fraud_result import FraudResult
-
+from app.models.bank import Bank
+from app.models.fraud_result import FraudResult
 
 class Transaction(Base):
     __tablename__ = "transactions"
@@ -54,8 +52,8 @@ class Transaction(Base):
     country_to: Mapped[str] = mapped_column(String(2))
 
     # Technical information
-    device_id: Mapped[int]
-    merchant_id: Mapped[int]
+    device_id: Mapped[str] = mapped_column(String(100))
+    merchant_id: Mapped[str] = mapped_column(String(100))
     ip_address: Mapped[str] = mapped_column(String(45))
 
     # Customer information

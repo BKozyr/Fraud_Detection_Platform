@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.database import Base
 
 if TYPE_CHECKING:
-    from app.models.transactions import Transaction
+    from app.models.transaction import Transaction
 
 class Bank(Base):
     __tablename__ = "banks"
