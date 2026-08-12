@@ -3,6 +3,9 @@ from app.models.transaction import Transaction
 from datetime import datetime
 from decimal import Decimal
 
+from app.models.bank import Bank
+from app.models.transaction import Transaction
+from app.models.fraud_result import FraudResult
 
 data = TransactionCreate(
     bank_id=1,

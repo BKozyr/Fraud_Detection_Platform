@@ -1,8 +1,11 @@
 from fastapi import FastAPI
 
+from app.routers import transactions
+
 app = FastAPI()
 
-app.get("/fraud_detection")
-def fraud_detection():
-    return {"fraud": 1}
+app.include_router(transactions.router)
 
+@app.get("/running")
+def check_app():
+    return {"status": "ok"}
