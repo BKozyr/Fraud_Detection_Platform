@@ -2,8 +2,11 @@ from typing import List
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from app.models.fraud_result import FraudResult
 from app.models.transaction import Transaction
+from app.schemas.fraud_result import FraudResultResponse
 from app.schemas.transaction import TransactionCreate
+from app.services import fraud_service
 
 def create_transaction(
     db: Session, 
@@ -15,6 +18,8 @@ def create_transaction(
     db.add(db_transaction)
     db.commit()
     db.refresh(db_transaction)
+
+    fraud_service.create_fraud_result(db, db_transaction)
     
     return db_transaction
 
@@ -39,3 +44,4 @@ def get_transaction(
     result = db.execute(statement)
 
     return result.scalar_one_or_none()
+
