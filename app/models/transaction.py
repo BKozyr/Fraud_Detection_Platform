@@ -9,6 +9,7 @@ from app.db.database import Base
 
 from app.models.bank import Bank
 from app.models.fraud_result import FraudResult
+from app.schemas.transaction import TransactionStatus
 
 
 class Transaction(Base):
@@ -57,6 +58,8 @@ class Transaction(Base):
 
     transaction_duration: Mapped[float]
     login_attempts: Mapped[int]
+
+    status: Mapped[str] = mapped_column(String(20), default=TransactionStatus.QUEUED.value())
 
     fraud_result: Mapped[Optional["FraudResult"]] = relationship(
         back_populates="transaction"

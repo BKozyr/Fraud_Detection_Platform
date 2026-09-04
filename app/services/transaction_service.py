@@ -8,18 +8,21 @@ from app.schemas.fraud_result import FraudResultResponse
 from app.schemas.transaction import TransactionCreate
 from app.services import fraud_service
 
+from app.kafka import producer
+
 def create_transaction(
     db: Session, 
     transaction_data: TransactionCreate
 ) -> Transaction:
     
     db_transaction = Transaction(**transaction_data.model_dump())
-    
+    transaction = TransactionCreate
     db.add(db_transaction)
     db.commit()
     db.refresh(db_transaction)
-
-    fraud_service.create_fraud_result(db, db_transaction)
+    
+    
+    producer.send_transaction_event(db_transaction)
     
     return db_transaction
 

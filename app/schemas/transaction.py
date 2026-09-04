@@ -35,6 +35,8 @@ class TransactionCreate(BaseModel):
     transaction_duration: float = Field(gt=0)
     login_attempts: int = Field(ge=0)
 
+    status: TransactionStatus = TransactionStatus.QUEUED
+
 
 class TransactionStatus(str, Enum):
     QUEUED = "queued"
