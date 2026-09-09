@@ -59,7 +59,7 @@ class Transaction(Base):
     transaction_duration: Mapped[float]
     login_attempts: Mapped[int]
 
-    status: Mapped[str] = mapped_column(String(20), default=TransactionStatus.QUEUED.value())
+    status: Mapped[str] = mapped_column(String(20), default=TransactionStatus.QUEUED.value)
 
     fraud_result: Mapped[Optional["FraudResult"]] = relationship(
         back_populates="transaction"

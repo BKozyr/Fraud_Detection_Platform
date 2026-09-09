@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.models.fraud_result import FraudResult
 from app.models.transaction import Transaction
 from app.schemas.fraud_result import FraudResultResponse
-from app.schemas.transaction import TransactionCreate
+from app.schemas.transaction import TransactionCreate, TransactionDetailsResponse
 from app.services import fraud_service
 
 from app.kafka import producer
@@ -16,13 +16,14 @@ def create_transaction(
 ) -> Transaction:
     
     db_transaction = Transaction(**transaction_data.model_dump())
-    transaction = TransactionCreate
+    
     db.add(db_transaction)
     db.commit()
     db.refresh(db_transaction)
+
+    transaction_for_kafka = TransactionDetailsResponse.model_validate(db_transaction)
     
-    
-    producer.send_transaction_event(db_transaction)
+    producer.send_transaction_event(transaction_for_kafka)
     
     return db_transaction
 

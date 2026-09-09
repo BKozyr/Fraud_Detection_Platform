@@ -3,6 +3,12 @@ from decimal import Decimal
 from enum import Enum
 from pydantic import BaseModel, ConfigDict, Field
 
+class TransactionStatus(str, Enum):
+    QUEUED = "queued"
+    PROCESSING = "processing"
+    SAFE = "safe"
+    SUSPICIOUS = "suspicious"
+    FAILED = "failed"
 
 class TransactionCreate(BaseModel):
     bank_id: int
@@ -37,13 +43,6 @@ class TransactionCreate(BaseModel):
 
     status: TransactionStatus = TransactionStatus.QUEUED
 
-
-class TransactionStatus(str, Enum):
-    QUEUED = "queued"
-    PROCESSING = "processing"
-    SAFE = "safe"
-    SUSPICIOUS = "suspicious"
-    FAILED = "failed"
 
 class TransactionDetailsResponse(BaseModel):
     transaction_id: int

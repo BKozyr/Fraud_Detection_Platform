@@ -1,0 +1,98 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.6.0 -- /home/bkozyr/projects/fraud-detection-platform/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/bkozyr/projects/fraud-detection-platform
+plugins: anyio-4.14.2
+collecting ... collected 8 items
+
+test_db.py::test_connection PASSED                                       [ 12%]
+tests/test_fraud.py::test_get_fraud_result FAILED                        [ 25%]
+tests/test_fraud.py::test_get_fraud_result_not_found PASSED              [ 37%]
+tests/test_transactions.py::test_create_transaction FAILED               [ 50%]
+tests/test_transactions.py::test_create_transaction_with_negative_amount PASSED [ 62%]
+tests/test_transactions.py::test_get_transactions PASSED                 [ 75%]
+tests/test_transactions.py::test_get_transaction ERROR                   [ 87%]
+tests/test_transactions.py::test_get_transaction_not_found PASSED        [100%]
+
+==================================== ERRORS ====================================
+____________________ ERROR at setup of test_get_transaction ____________________
+.venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1817: in _execute_context
+    context = constructor(
+.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:1496: in _init_compiled
+    flattened_processors[key](compiled_params[key])
+.venv/lib/python3.12/site-packages/sqlalchemy/dialects/sqlite/base.py:1204: in process
+    raise TypeError(
+E   TypeError: SQLite DateTime type only accepts Python datetime and date objects as input.
+
+The above exception was the direct cause of the following exception:
+tests/conftest.py:79: in transaction
+    db_session.commit()
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:2035: in commit
+    trans.commit(_to_root=True)
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py:137: in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:1316: in commit
+    self._prepare_impl()
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py:137: in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:1290: in _prepare_impl
+    self.session.flush()
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4353: in flush
+    self._flush(objects)
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4488: in _flush
+    with util.safe_reraise():
+.venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:122: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4449: in _flush
+    flush_context.execute()
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py:465: in execute
+    rec.execute(self)
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py:641: in execute
+    util.preloaded.orm_persistence.save_obj(
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py:94: in save_obj
+    _emit_insert_statements(
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py:1234: in _emit_insert_statements
+    result = connection.execute(
+.venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1421: in execute
+    return meth(
+.venv/lib/python3.12/site-packages/sqlalchemy/sql/elements.py:526: in _execute_on_connection
+    return connection._execute_clauseelement(
+.venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1643: in _execute_clauseelement
+    ret = self._execute_context(
+.venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1823: in _execute_context
+    self._handle_dbapi_exception(
+.venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:2365: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1817: in _execute_context
+    context = constructor(
+.venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:1496: in _init_compiled
+    flattened_processors[key](compiled_params[key])
+.venv/lib/python3.12/site-packages/sqlalchemy/dialects/sqlite/base.py:1204: in process
+    raise TypeError(
+E   sqlalchemy.exc.StatementError: (builtins.TypeError) SQLite DateTime type only accepts Python datetime and date objects as input.
+E   [SQL: INSERT INTO transactions (bank_id, sender_account_id, receiver_account_id, transaction_amount, account_balance, currency, transaction_date, previous_transaction_date, transaction_type, channel, country_from, country_to, device_id, merchant_id, ip_address, customer_age, customer_occupation, transaction_duration, login_attempts, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]
+E   [parameters: [{'customer_occupation': 'Engineer', 'sender_account_id': 1001, 'transaction_date': '2026-08-11T15:30:00Z', 'device_id': 'device-123', 'country_to': 'U ... (207 characters truncated) ... nt': 150.5, 'account_balance': 1000, 'transaction_duration': 5.2, 'channel': 'Online', 'transaction_type': 'Debit', 'previous_transaction_date': None}]]
+=================================== FAILURES ===================================
+____________________________ test_get_fraud_result _____________________________
+tests/test_fraud.py:10: in test_get_fraud_result
+    json=transaction_payload(bank.bank_id),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/factories.py:12: in transaction_payload
+    "transaction_date": datetime(2026, 8, 11, 15, 30, 0, tzinfo=datetime.timezone.utc),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'module' object is not callable. Did you mean: 'datetime.datetime(...)'?
+___________________________ test_create_transaction ____________________________
+tests/test_transactions.py:6: in test_create_transaction
+    payload = transaction_payload(bank.bank_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/factories.py:12: in transaction_payload
+    "transaction_date": datetime(2026, 8, 11, 15, 30, 0, tzinfo=datetime.timezone.utc),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'module' object is not callable. Did you mean: 'datetime.datetime(...)'?
+=========================== short test summary info ============================
+FAILED tests/test_fraud.py::test_get_fraud_result - TypeError: 'module' objec...
+FAILED tests/test_transactions.py::test_create_transaction - TypeError: 'modu...
+ERROR tests/test_transactions.py::test_get_transaction - sqlalchemy.exc.State...
+===================== 2 failed, 5 passed, 1 error in 0.46s =====================
