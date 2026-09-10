@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -7,17 +7,6 @@ from app.models.fraud_result import FraudResult
 from app.models.transaction import Transaction
 from app.schemas.transaction import TransactionStatus
 
-
-def create_fraud_result(
-        db: Session,
-        transaction: Transaction
-) -> FraudResult:
-    fraud_result = analyze_transaction(transaction)
-    db.add(fraud_result)
-    db.commit()
-    db.refresh(fraud_result)
-
-    return fraud_result
 
 def analyze_transaction(transaction: Transaction) -> FraudResult:
     if transaction.transaction_amount > 10000:
@@ -34,7 +23,7 @@ def analyze_transaction(transaction: Transaction) -> FraudResult:
         status = status,
         risk_score = risk_score,
         transaction_id = transaction.transaction_id,
-        analyzed_at = datetime.now()
+        analyzed_at = datetime.now(timezone.utc)
     )
 
     return fraud_result
@@ -48,3 +37,14 @@ def get_fraud_result(
 
     return result.scalar_one_or_none()
 
+
+# def create_fraud_result(
+#         db: Session,
+#         transaction: Transaction
+# ) -> FraudResult:
+#     fraud_result = analyze_transaction(transaction)
+#     db.add(fraud_result)
+#     db.commit()
+#     db.refresh(fraud_result)
+
+#     return fraud_result

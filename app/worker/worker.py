@@ -1,11 +1,9 @@
-from datetime import datetime
 import json
-
 from confluent_kafka import Consumer
 from app.db.database import SessionLocal
-from app.models.fraud_result import FraudResult
 from app.models.transaction import Transaction
 from app.schemas.transaction import TransactionStatus
+from app.services.fraud_service import analyze_transaction
 
 config = {
     'bootstrap.servers': 'localhost:9092',
@@ -21,38 +19,43 @@ print("Worker gotowy. Czekam na transakcje...")
 try:
     while True:
         msg = consumer.poll(1.0)
-
         if msg is None:
             continue
+
         if msg.error():
             print(f"Wystąpił bład Kafki: {msg.error()}")
-            continue
-
+            continue  
         if msg:
             with SessionLocal() as db:
-                transaction = json.loads(msg.value().decode('utf-8'))
-                print(transaction)
-                #sztuczna analiza
                 
+                transaction = json.loads(msg.value().decode('utf-8'))
+                #zmiana statusu
                 transaction_id = transaction["transaction_id"]
-                fraud_result = FraudResult(
-                                    transaction_id = transaction_id,
-                                    risk_score= 0,
-                                    status= TransactionStatus.SAFE,
-                                    analyzed_at= datetime.now(),
-                                    )
-                #update statusu
+                print(f"Nowa Tranzakcja, id transakcji: {transaction_id}")
                 tx = db.query(Transaction).filter(Transaction.transaction_id == transaction_id).first()
-
+                
                 if tx is None:
                     print("Tranzakcja o podanym ID nie istnieje")
                     continue
-
-                tx.status = fraud_result.status
                 
-                db.add(fraud_result)
-                db.commit()
+                tx.status = TransactionStatus.PROCESSING
 
+                db.commit()
+                print(f"Procesuje tranzakcje {transaction_id}")
+                #analiza
+                try:
+                    fraud_result = analyze_transaction(tx)
+                    tx.status = fraud_result.status
+                    
+                    db.add(fraud_result)
+                    db.commit()
+
+                    print(f"Tranzakcja przeanalizowana, status {fraud_result.status}")
+                except Exception as e:
+                    print(f"Błąd  podczas analizy transakcji: {e}")
+                    tx.status = TransactionStatus.FAILED
+                    db.commit()
+        
 except KeyboardInterrupt:
     print("Zamykanie Kafki...")
 finally:
