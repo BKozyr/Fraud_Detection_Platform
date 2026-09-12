@@ -4,9 +4,12 @@ from app.db.database import SessionLocal
 from app.models.transaction import Transaction
 from app.schemas.transaction import TransactionStatus
 from app.services.fraud_service import analyze_transaction
+import os
+
+KAFKA_BROKER = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
 
 config = {
-    'bootstrap.servers': 'localhost:9092',
+    'bootstrap.servers': KAFKA_BROKER,
     'group.id': 'fraud-workers',
     'auto.offset.reset': 'earliest'
 }

@@ -1,7 +1,11 @@
 from confluent_kafka import Producer
 from app.schemas.transaction import TransactionDetailsResponse
+import os
+
+KAFKA_BROKER = os.getenv("KAFKA_BOOTSTRAP_SERVERS",'localhost:9092')
+
 producer = Producer({
-    'bootstrap.servers': 'localhost:9092'
+    'bootstrap.servers': KAFKA_BROKER
 })
 
 def send_transaction_event(transaction_data: TransactionDetailsResponse):

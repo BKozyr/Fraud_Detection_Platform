@@ -25,13 +25,35 @@ services:
       KAFKA_CLUSTER_ID: ${KAFKA_CLUSTER_ID}
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:${KAFKA_PORT}
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:${KAFKA_PORT}
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+  api:
+    build: .
+    container_name: fraud_detection_api
+    restart: always
+    ports: 
+      - "8000:8000"
+    depends_on:
+      - db
+      - kafka
+    env_file:
+      - .env
+  worker:
+      build: .
+      container_name: fraud_detection_worker
+      restart: always
+      depends_on:
+        - db
+        - kafka
+      env_file:
+        - .env
+      command: ["python", "-m", "app.worker.worker"]
 
 volumes:
   postgres_data:
