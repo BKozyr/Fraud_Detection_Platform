@@ -29,6 +29,6 @@ dummy = TransactionDetailsResponse(
                 )
 
 
-print("Wysyłam wiadomość...")
-send_transaction_event(dummy)
-print("Wysłano!")
+# print("Wysyłam wiadomość...")
+# send_transaction_event(dummy)
+# print("Wysłano!")
