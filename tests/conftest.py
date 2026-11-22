@@ -11,6 +11,10 @@ from datetime import datetime, timezone
 from app.schemas.transaction import TransactionDetailsResponse, TransactionStatus
 
 @pytest.fixture
+def db_session_factory():
+    return SessionLocal
+
+@pytest.fixture
 def client(db_session):
 
     def override_get_db():

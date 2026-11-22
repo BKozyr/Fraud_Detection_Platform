@@ -1,6 +1,5 @@
 from app.services.fraud_service import analyze_transaction
 from app.schemas.transaction import TransactionStatus
-from app.models.transaction import Transaction 
 
 def test_analyze_transaction_safe(transaction):
     
