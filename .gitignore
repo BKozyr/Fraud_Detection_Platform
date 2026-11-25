@@ -1,23 +1,25 @@
-# Python (Kompilowane pliki)
+cat > .gitignore << 'EOF'
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Środowiska wirtualne
+# Virtual environments
 .venv/
 venv/
 env/
 
-# Zmienne środowiskowe i sekrety (dla bezpieczeństwa)
+# Environment variables and secrets
 .env
 *.env
 
-# IDE (Ustawienia edytorów kodu)
+# IDE
 .idea/
 .vscode/
 
-# Inne systemowe
+# System files
 .DS_Store
 
-# Dane csv do ML
+# ML datasets
 data/
+EOF
