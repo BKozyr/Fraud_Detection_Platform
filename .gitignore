@@ -17,4 +17,5 @@ env/
 .vscode/
 
 # Inne systemowe
-.DS_Store
+.DS_Storedata/
+data/
