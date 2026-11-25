@@ -199,3 +199,162 @@ def test_process_transaction_database_error(
     ).one_or_none()
 
     assert result is None
+
+def test_process_transaction_is_idempotent(
+    transaction, processor_db, monkeypatch
+):
+    # Przygotowujemy przykładowy wynik analizy
+    fraud_result = FraudResult(
+        transaction_id=transaction.transaction_id,
+        risk_score=10,
+        status=TransactionStatus.SAFE.value,
+        analyzed_at=datetime.now(timezone.utc)
+    )
+
+    analyze_mock = Mock(return_value=fraud_result)
+
+    monkeypatch.setattr(
+        processor,
+        "analyze_transaction",
+        analyze_mock
+    )
+
+    transaction_id = transaction.transaction_id
+
+    # Pierwsze przetworzenie
+    processor.process_transaction(transaction_id)
+
+    # Drugie przetworzenie tej samej transakcji
+    processor.process_transaction(transaction_id)
+
+    # Analiza powinna wykonać się tylko raz
+    analyze_mock.assert_called_once()
+
+    # W bazie powinien istnieć dokładnie jeden wynik
+    results = processor_db.query(FraudResult).filter_by(
+        transaction_id=transaction_id
+    ).all()
+
+    assert len(results) == 1
+
+    # Status powinien pozostać SAFE
+    saved_transaction = processor_db.get(
+        Transaction, transaction_id
+    )
+
+    assert saved_transaction.status == TransactionStatus.SAFE.value
+
+
+def test_process_transaction_is_idempotent(
+    transaction, processor_db, monkeypatch
+):
+    # Symulujemy poprawną analizę
+    analyze_mock = Mock(
+        return_value=FraudResult(
+            transaction_id=transaction.transaction_id,
+            risk_score=10,
+            status=TransactionStatus.SAFE.value,
+            analyzed_at=datetime.now(timezone.utc)
+        )
+    )
+
+    monkeypatch.setattr(
+        processor,
+        "analyze_transaction",
+        analyze_mock
+    )
+
+    transaction_id = transaction.transaction_id
+
+    # Pierwsze przetworzenie
+    processor.process_transaction(transaction_id)
+
+    # Ponowne dostarczenie tej samej wiadomości
+    processor.process_transaction(transaction_id)
+
+    # ML powinien wykonać się tylko raz
+    analyze_mock.assert_called_once()
+
+    # Powinien istnieć dokładnie jeden FraudResult
+    results = processor_db.query(FraudResult).filter_by(
+        transaction_id=transaction_id
+    ).all()
+
+    assert len(results) == 1
+
+    # Status nie powinien zostać nadpisany na PROCESSING
+    saved_transaction = processor_db.get(
+        Transaction, transaction_id
+    )
+
+    assert saved_transaction.status == TransactionStatus.SAFE.value
+
+
+def test_process_transaction_failed_is_not_retried(
+    transaction, processor_db, monkeypatch
+):
+    analyze_mock = Mock(
+        side_effect=RuntimeError("Model prediction failed")
+    )
+
+    monkeypatch.setattr(
+        processor,
+        "analyze_transaction",
+        analyze_mock
+    )
+
+    transaction_id = transaction.transaction_id
+
+    # Pierwsza próba kończy się błędem
+    processor.process_transaction(transaction_id)
+
+    # Druga próba tej samej transakcji
+    processor.process_transaction(transaction_id)
+
+    # Nie ponawiamy analizy po FAILED
+    analyze_mock.assert_called_once()
+
+    saved_transaction = processor_db.get(
+        Transaction, transaction_id
+    )
+
+    assert saved_transaction.status == TransactionStatus.FAILED.value
+
+    result = processor_db.query(FraudResult).filter_by(
+        transaction_id=transaction_id
+    ).one_or_none()
+
+    assert result is None
+
+
+def test_process_transaction_recovers_processing_transaction(
+    transaction, processor_db, monkeypatch
+):
+    # Symulujemy awarię Workera po zapisaniu PROCESSING
+    transaction.status = TransactionStatus.PROCESSING.value
+    processor_db.commit()
+
+    analyze_mock = Mock(
+        return_value=FraudResult(
+            transaction_id=transaction.transaction_id,
+            risk_score=85,
+            status=TransactionStatus.SUSPICIOUS.value,
+            analyzed_at=datetime.now(timezone.utc)
+        )
+    )
+
+    monkeypatch.setattr(
+        processor,
+        "analyze_transaction",
+        analyze_mock
+    )
+    transaction_id = transaction.transaction_id
+    processor.process_transaction(transaction_id)
+
+    analyze_mock.assert_called_once()
+
+    saved_transaction = processor_db.get(
+        Transaction, transaction_id
+    )
+
+    assert saved_transaction.status == TransactionStatus.SUSPICIOUS.value

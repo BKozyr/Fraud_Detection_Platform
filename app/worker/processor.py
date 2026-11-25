@@ -3,7 +3,7 @@ from app.db.database import SessionLocal
 from app.models.transaction import Transaction
 from app.schemas.transaction import TransactionStatus
 from app.services.fraud_service import analyze_transaction
-
+from app.models.fraud_result import FraudResult
 
 def process_transaction(transaction_id: int) -> None:
     with SessionLocal() as db:
@@ -19,6 +19,25 @@ def process_transaction(transaction_id: int) -> None:
             raise LookupError(
                 f"Transaction with ID {transaction_id} not found"
             )
+        
+
+        # Sprawdzamy czy FraudResult istnieje, czy zostala juz przeanalizowana
+        existing_result = db.query(FraudResult).filter(
+            FraudResult.transaction_id == transaction_id
+        ).first()
+
+        if existing_result is not None:
+            print(
+                f"Transakcja {transaction_id} została już przeanalizowana."
+            )
+            return
+
+        # 3. Nie ponawiamy transakcji zakończonych błędem
+        if transaction.status == TransactionStatus.FAILED.value:
+            print(
+                f"Transakcja {transaction_id} zakończyła się wcześniej błędem."
+            )
+            return
 
         # 2. Zmiana statusu na PROCESSING
         transaction.status = TransactionStatus.PROCESSING
