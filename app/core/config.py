@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     kafka_bootstrap_servers: str = "localhost:9092"
     kafka_topic: str = "transactions_to_analyze"
     kafka_consumer_group: str = "fraud-workers"
-
+    kafka_auto_offset_reset: str = "earliest"
 
 @lru_cache
 def get_settings() -> Settings:

@@ -40,9 +40,15 @@ def process_transaction(transaction_id: int) -> None:
             return
 
         # 4. Zapis wyniku i końcowego statusu
-        transaction.status = fraud_result.status
-        db.add(fraud_result)
-        db.commit()
+        # 4. Zapis wyniku i końcowego statusu
+        try:
+            transaction.status = fraud_result.status
+            db.add(fraud_result)
+            db.commit()
+
+        except Exception:
+            db.rollback()
+            raise
 
         print(
             f"Transakcja przeanalizowana, status: {fraud_result.status}"

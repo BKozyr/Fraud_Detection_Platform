@@ -1,13 +1,14 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.orm import sessionmaker
-import os
+from app.core.config import get_settings
 
-SQLALCHEMY_DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg2://postgres:supersecretpassword@localhost:5432/fraud_detection"
-)
-engine = create_engine(SQLALCHEMY_DATABASE_URL)
+
+settings = get_settings()
+engine = create_engine(
+    settings.database_url.get_secret_value(),
+    pool_pre_ping=True
+    )
 
 SessionLocal = sessionmaker(autocommit = False, autoflush=False, bind=engine)
 

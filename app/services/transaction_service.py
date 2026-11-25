@@ -17,9 +17,14 @@ def create_transaction(
     
     db_transaction = Transaction(**transaction_data.model_dump())
     
-    db.add(db_transaction)
-    db.commit()
-    db.refresh(db_transaction)
+    try:
+        db.add(db_transaction)
+        db.commit()
+        db.refresh(db_transaction)
+
+    except Exception:
+        db.rollback()
+        raise
 
     transaction_for_kafka = TransactionDetailsResponse.model_validate(db_transaction)
     
